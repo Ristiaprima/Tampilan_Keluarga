@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Kepala Keluarga - POSYANDU</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* Menghilangkan shadow/background pada password input saat autofill */
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover,
+        input:-webkit-autofill:focus {
+            -webkit-box-shadow: 0 0 0 1000px white inset !important;
+            -webkit-text-fill-color: #333 !important;
+        }
+
+        /* Styling untuk menu sidebar yang aktif dengan shadow */
+        .nav-btn {
+            background-color: transparent !important;
+            box-shadow: none !important;
+        }
+
+        .nav-btn.active {
+            background-color: #8e4682 !important;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3), inset 0 2px 4px rgba(0, 0, 0, 0.2) !important;
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <div class="flex h-screen">
+        <!-- Sidebar -->
+        <div class="w-64 text-white flex flex-col fixed h-screen" style="background-color: #a6599e;">
+            <!-- Logo/Header -->
+            <div class="p-6 border-b text-white" style="border-color: #8e4682;">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-home text-3xl"></i>
+                    <div>
+                        <h1 class="text-xl font-bold">POSYANDU</h1>
+                        <p class="text-xs" style="color: #e8d5e8;">Kepala Keluarga</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="flex-1 px-4 py-6 space-y-2">
+                <button onclick="showSection('dashboard')" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 rounded-lg text-white font-medium transition" style="color: white;" onmouseover="if(!this.classList.contains('active')) this.style.backgroundColor='#8e4682'" onmouseout="if(!this.classList.contains('active')) this.style.backgroundColor='transparent'">
+                    <i class="fas fa-chart-line w-5"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button onclick="showSection('anggota-keluarga')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg transition" style="color: white;" onmouseover="if(!this.classList.contains('active')) this.style.backgroundColor='#8e4682'" onmouseout="if(!this.classList.contains('active')) this.style.backgroundColor='transparent'">
+                    <i class="fas fa-users w-5"></i>
+                    <span>Anggota Keluarga</span>
+                </button>
+                <button onclick="showSection('riwayat-pemeriksaan')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg transition" style="color: white;" onmouseover="if(!this.classList.contains('active')) this.style.backgroundColor='#8e4682'" onmouseout="if(!this.classList.contains('active')) this.style.backgroundColor='transparent'">
+                    <i class="fas fa-history w-5"></i>
+                    <span>Riwayat Pemeriksaan</span>
+                </button>
+                <button onclick="showSection('profile')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-lg transition" style="color: white;" onmouseover="if(!this.classList.contains('active')) this.style.backgroundColor='#8e4682'" onmouseout="if(!this.classList.contains('active')) this.style.backgroundColor='transparent'">
+                    <i class="fas fa-user-circle w-5"></i>
+                    <span>Profile Saya</span>
+                </button>
+            </nav>
+
+            <!-- Logout -->
+            <div class="p-4 border-t" style="border-color: #8e4682;">
+                <button class="w-full flex items-center gap-3 px-4 py-3 rounded-lg transition" style="background-color: white; color: #ef4444; border: 1px solid #fecaca;" onmouseover="this.style.backgroundColor='#fee2e2'; this.style.color='#dc2626';" onmouseout="this.style.backgroundColor='white'; this.style.color='#ef4444';">
+                    <i class="fas fa-sign-out-alt w-5"></i>
+                    <span>Logout</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="ml-64 flex-1 overflow-auto">
+            <!-- Top Bar -->
+            <div class="bg-white border-b border-gray-200 px-6 py-6 flex justify-between items-center sticky top-0 z-10">
+                <div>
+                    <h2 id="page-title" class="text-2xl font-bold text-gray-800">Dashboard</h2>
+                </div>
+                <div class="flex items-center gap-4">
+                    <div class="text-right">
+                        <p class="text-sm font-medium text-gray-700">Budi Santoso</p>
+                        <p class="text-xs text-gray-500">NIK: 3201234567890123</p>
+                    </div>
+                    <img src="https://ui-avatars.com/api/?name=Budi+Santoso&background=a6599e&color=fff" alt="Avatar" class="w-10 h-10 rounded-full">
+                </div>
+            </div>
+
+            <!-- Content Area -->
+            <div class="p-8">
+                <!-- Dashboard Section -->
+                <div id="dashboard" class="section">
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <!-- Stats Cards -->
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Total Anggota</p>
+                                    <p class="text-3xl font-bold text-gray-800">5</p>
+                                </div>
+                                <i class="fas fa-users text-blue-500 text-3xl opacity-20"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Pemeriksaan Bulan Ini</p>
+                                    <p class="text-3xl font-bold text-gray-800">3</p>
+                                </div>
+                                <i class="fas fa-stethoscope text-green-500 text-3xl opacity-20"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Status Kesehatan</p>
+                                    <p class="text-3xl font-bold text-green-600">Baik</p>
+                                </div>
+                                <i class="fas fa-heart text-red-500 text-3xl opacity-20"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-gray-600 text-sm">Jadwal Berikutnya</p>
+                                    <p class="text-lg font-bold text-gray-800">28 Apr 2026</p>
+                                </div>
+                                <i class="fas fa-calendar text-purple-500 text-3xl opacity-20"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Anggota Keluarga Terbaru</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                                    <div class="flex items-center gap-3">
+                                        <img src="https://ui-avatars.com/api/?name=Siti&background=a6599e&color=fff" alt="Avatar" class="w-8 h-8 rounded-full">
+                                        <div>
+                                            <p class="font-medium text-gray-800">Siti Nurhaliza</p>
+                                            <p class="text-xs text-gray-500">Istri</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">Sehat</span>
+                                </div>
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded">
+                                    <div class="flex items-center gap-3">
+                                        <img src="https://ui-avatars.com/api/?name=Dian&background=a6599e&color=fff" alt="Avatar" class="w-8 h-8 rounded-full">
+                                        <div>
+                                            <p class="font-medium text-gray-800">Dian Pratama</p>
+                                            <p class="text-xs text-gray-500">Anak</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs bg-yellow-100 text-yellow-700 px-2 py-1 rounded">Perlu Kontrol</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h3 class="text-lg font-bold text-gray-800 mb-4">Riwayat Pemeriksaan Terbaru</h3>
+                            <div class="space-y-3">
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded">
+                                    <div>
+                                        <p class="font-medium text-gray-800">Pemeriksaan Rutin</p>
+                                        <p class="text-xs text-gray-500">20 Apr 2026</p>
+                                    </div>
+                                    <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">Selesai</span>
+                                </div>
+                                <div class="flex justify-between items-center p-3 bg-gray-50 rounded">
+                                    <div>
+                                        <p class="font-medium text-gray-800">Vaksinasi</p>
+                                        <p class="text-xs text-gray-500">15 Apr 2026</p>
+                                    </div>
+                                    <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded">Selesai</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Latest News Section -->
+                    <div class="bg-white rounded-lg shadow p-6 mb-8 mt-8">
+                        <h3 class="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2">
+                            <i class="fas fa-newspaper text-blue-500"></i>
+                            Berita Terbaru
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- News Card 1 -->
+                            <div class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition flex flex-col bg-white">
+                                <div class="w-full h-48 overflow-hidden bg-gray-200">
+                                    <img src="https://images.unsplash.com/photo-1631217314831-c6227db76b6e?w=500&h=300&fit=crop" alt="Vaksinasi" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                                </div>
+                                <div class="p-4 flex flex-col flex-grow">
+                                    <div class="flex items-start justify-between mb-2 gap-2">
+                                        <h4 class="font-bold text-gray-800 text-sm flex-grow">Program Vaksinasi Gratis Bulan Mei</h4>
+                                        <span class="text-xs bg-blue-100 text-blue-700 px-2 py-1 rounded whitespace-nowrap flex-shrink-0">Penting</span>
+                                    </div>
+                                    <p class="text-xs text-gray-600 mb-3 flex-grow">POSYANDU akan mengadakan program vaksinasi gratis untuk seluruh anggota keluarga pada bulan Mei dengan jadwal yang telah disusun.</p>
+                                    <div class="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
+                                        <p class="text-xs text-gray-500">21 Apr 2026</p>
+                                        <button onclick="showNewsDetail(1)" class="text-xs font-medium flex items-center gap-1" style="color: #8e4682;" onmouseover="this.style.color='#7a3d6e'" onmouseout="this.style.color='#8e4682'">
+                                            Lihat Selengkapnya
+                                            <i class="fas fa-arrow-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- News Card 2 -->
+                            <div class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition flex flex-col bg-white">
+                                <div class="w-full h-48 overflow-hidden bg-gray-200">
+                                    <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=500&h=300&fit=crop" alt="Pola Makan" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                                </div>
+                                <div class="p-4 flex flex-col flex-grow">
+                                    <div class="flex items-start justify-between mb-2 gap-2">
+                                        <h4 class="font-bold text-gray-800 text-sm flex-grow">Tips Kesehatan: Pola Makan Sehat</h4>
+                                        <span class="text-xs bg-green-100 text-green-700 px-2 py-1 rounded whitespace-nowrap flex-shrink-0">Tips</span>
+                                    </div>
+                                    <p class="text-xs text-gray-600 mb-3 flex-grow">Panduan lengkap tentang pola makan sehat untuk keluarga tercinta. Konsultasikan dengan petugas kesehatan untuk rencana makan yang sesuai.</p>
+                                    <div class="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
+                                        <p class="text-xs text-gray-500">19 Apr 2026</p>
+                                        <button onclick="showNewsDetail(2)" class="text-xs font-medium flex items-center gap-1" style="color: #8e4682;" onmouseover="this.style.color='#7a3d6e'" onmouseout="this.style.color='#8e4682'">
+                                            Lihat Selengkapnya
+                                            <i class="fas fa-arrow-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- News Card 3 -->
+                            <div class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition flex flex-col bg-white">
+                                <div class="w-full h-48 overflow-hidden bg-gray-200">
+                                    <img src="https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=500&h=300&fit=crop" alt="Kunjungan Medis" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                                </div>
+                                <div class="p-4 flex flex-col flex-grow">
+                                    <div class="flex items-start justify-between mb-2 gap-2">
+                                        <h4 class="font-bold text-gray-800 text-sm flex-grow">Jadwal Kunjungan Tim Medis</h4>
+                                        <span class="text-xs bg-purple-100 text-purple-700 px-2 py-1 rounded whitespace-nowrap flex-shrink-0">Jadwal</span>
+                                    </div>
+                                    <p class="text-xs text-gray-600 mb-3 flex-grow">Tim medis POSYANDU akan melakukan kunjungan ke lingkungan untuk pemeriksaan kesehatan rutin pada tanggal 25 April 2026.</p>
+                                    <div class="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
+                                        <p class="text-xs text-gray-500">18 Apr 2026</p>
+                                        <button onclick="showNewsDetail(3)" class="text-xs font-medium flex items-center gap-1" style="color: #8e4682;" onmouseover="this.style.color='#7a3d6e'" onmouseout="this.style.color='#8e4682'">
+                                            Lihat Selengkapnya
+                                            <i class="fas fa-arrow-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- News Card 4 -->
+                            <div class="border border-gray-200 rounded-lg overflow-hidden hover:shadow-lg transition flex flex-col bg-white">
+                                <div class="w-full h-48 overflow-hidden bg-gray-200">
+                                    <img src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=500&h=300&fit=crop" alt="Pemeriksaan Kesehatan" class="w-full h-full object-cover hover:scale-105 transition duration-300">
+                                </div>
+                                <div class="p-4 flex flex-col flex-grow">
+                                    <div class="flex items-start justify-between mb-2 gap-2">
+                                        <h4 class="font-bold text-gray-800 text-sm flex-grow">Program Pemeriksaan Kesehatan Rutin</h4>
+                                        <span class="text-xs bg-orange-100 text-orange-700 px-2 py-1 rounded whitespace-nowrap flex-shrink-0">Program</span>
+                                    </div>
+                                    <p class="text-xs text-gray-600 mb-3 flex-grow">POSYANDU mengajak seluruh keluarga untuk mengikuti program pemeriksaan kesehatan rutin. Pemeriksaan gratis setiap bulan.</p>
+                                    <div class="flex items-center justify-between mt-auto pt-3 border-t border-gray-100">
+                                        <p class="text-xs text-gray-500">17 Apr 2026</p>
+                                        <button onclick="showNewsDetail(4)" class="text-xs font-medium flex items-center gap-1" style="color: #8e4682;" onmouseover="this.style.color='#7a3d6e'" onmouseout="this.style.color='#8e4682'">
+                                            Lihat Selengkapnya
+                                            <i class="fas fa-arrow-right"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- News Detail Modal -->
+                <div id="news-detail-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                    <div class="bg-white rounded-lg shadow-xl max-w-2xl w-full max-h-screen overflow-y-auto">
+                        <!-- Modal Header -->
+                        <div class="relative">
+                            <img id="news-image" src="" alt="" class="w-full h-96 object-cover">
+                            <button onclick="closeNewsDetail()" class="absolute top-4 right-4 bg-white rounded-full p-2 hover:bg-gray-100 shadow-lg">
+                                <i class="fas fa-times text-gray-800 text-xl"></i>
+                            </button>
+                            <span id="news-badge" class="absolute top-4 left-4 text-xs px-3 py-1 rounded text-white bg-blue-500">Kategori</span>
+                        </div>
+
+                        <!-- Modal Content -->
+                        <div class="p-6">
+                            <h2 id="news-title" class="text-2xl font-bold text-gray-800 mb-2">Judul Berita</h2>
+                            <p id="news-date" class="text-sm text-gray-500 mb-4">Tanggal</p>
+
+                            <!-- Content -->
+                            <div id="news-content" class="text-gray-700 leading-relaxed mb-6">
+                                Konten berita akan ditampilkan di sini
+                            </div>
+
+                            <!-- Activity Photos Section -->
+                            <div class="mb-6" id="photos-section" style="display:none;">
+                                <h3 class="text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
+                                    <i class="fas fa-images text-blue-500"></i>
+                                    Galeri Kegiatan
+                                </h3>
+                                <div id="news-photos" class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                                </div>
+                            </div>
+
+                            <!-- Event Details -->
+                            <div id="event-details-section" style="display:none;">
+                                <h3 class="text-lg font-bold text-gray-800 mb-3 flex items-center gap-2">
+                                    <i class="fas fa-calendar-alt text-purple-500"></i>
+                                    Detail Acara
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-gray-50 p-4 rounded">
+                                    <div id="event-time" style="display:none;">
+                                        <p class="text-sm text-gray-600">Waktu</p>
+                                        <p class="font-semibold text-gray-800" id="event-time-text">-</p>
+                                    </div>
+                                    <div id="event-location" style="display:none;">
+                                        <p class="text-sm text-gray-600">Lokasi</p>
+                                        <p class="font-semibold text-gray-800" id="event-location-text">-</p>
+                                    </div>
+                                    <div id="event-contact" style="display:none;" class="md:col-span-2">
+                                        <p class="text-sm text-gray-600">Hubungi</p>
+                                        <p class="font-semibold text-gray-800" id="event-contact-text">-</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Footer -->
+                        <div class="bg-gray-50 px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+                            <button onclick="closeNewsDetail()" class="px-6 py-2 bg-gray-300 hover:bg-gray-400 text-gray-800 rounded-lg font-medium transition">
+                                Tutup
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Anggota Keluarga Section -->
+                <div id="anggota-keluarga" class="section hidden">
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- Member Card 1 -->
+                        <div class="bg-white rounded-lg shadow hover:shadow-lg transition overflow-hidden">
+                            <div class="h-24" style="background-color: white;"></div>
+                            <div class="px-6 pb-6">
+                                <div class="flex justify-center -mt-12 mb-4">
+                                    <img src="https://ui-avatars.com/api/?name=Budi+Santoso&background=a6599e&color=fff" alt="Avatar" class="w-20 h-20 rounded-full border-4 border-white">
+                                </div>
+                                <div class="text-center mb-4">
+                                    <h3 class="text-lg font-bold text-gray-800">Budi Santoso</h3>
+                                    <p class="text-sm text-gray-600">Kepala Keluarga</p>
+                                    <p class="text-xs text-gray-500 mt-1">NIK: 3201234567890123</p>
+                                </div>
+                                <div class="bg-gray-50 rounded p-3 mb-4 space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Usia</span>
+                                        <span class="font-medium text-gray-800">45 tahun</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">Status</span>
+                                        <div class="relative group">
+                                            <div class="flex items-center gap-1 cursor-help">
+                                                <span class="font-medium text-green-600">Sehat</span>
+                                                <i class="fas fa-info-circle text-green-600 text-xs"></i>
+                                            </div>
+                                            <div class="hidden group-hover:block absolute right-0 bottom-full mb-2 w-56 bg-green-50 border border-green-200 rounded-lg p-3 text-xs text-green-900 z-10 shadow-lg">
+                                                <p class="font-semibold mb-1">Kondisi Kesehatan:</p>
+                                                <ul class="space-y-1">
+                                                    <li>• Tekanan Darah: 120/80 mmHg (Normal)</li>
+                                                    <li>• Kolesterol: 180 mg/dL (Normal)</li>
+                                                    <li>• Gula Darah: 95 mg/dL (Normal)</li>
+                                                    <li>• BMI: Normal</li>
+                                                </ul>
+                                                <p class="mt-2 text-green-800">✓ Lanjutkan pola hidup sehat. Periksa ulang 3 bulan.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="showMemberDetail('Budi Santoso')" class="w-full text-white py-2 rounded-lg font-medium transition text-sm" style="background-color: #8e4682;" onmouseover="this.style.backgroundColor='#7a3d6e'" onmouseout="this.style.backgroundColor='#8e4682'">
+                                    Lihat Detail
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Member Card 2 -->
+                        <div class="bg-white rounded-lg shadow hover:shadow-lg transition overflow-hidden">
+                            <div class="h-24" style="background-color: white;"></div>
+                            <div class="px-6 pb-6">
+                                <div class="flex justify-center -mt-12 mb-4">
+                                    <img src="https://ui-avatars.com/api/?name=Siti&background=a6599e&color=fff" alt="Avatar" class="w-20 h-20 rounded-full border-4 border-white">
+                                </div>
+                                <div class="text-center mb-4">
+                                    <h3 class="text-lg font-bold text-gray-800">Siti Nurhaliza</h3>
+                                    <p class="text-sm text-gray-600">Istri</p>
+                                    <p class="text-xs text-gray-500 mt-1">NIK: 3201234567890124</p>
+                                </div>
+                                <div class="bg-gray-50 rounded p-3 mb-4 space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Usia</span>
+                                        <span class="font-medium text-gray-800">42 tahun</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">Status</span>
+                                        <div class="relative group">
+                                            <div class="flex items-center gap-1 cursor-help">
+                                                <span class="font-medium text-green-600">Sehat</span>
+                                                <i class="fas fa-info-circle text-green-600 text-xs"></i>
+                                            </div>
+                                            <div class="hidden group-hover:block absolute right-0 bottom-full mb-2 w-56 bg-green-50 border border-green-200 rounded-lg p-3 text-xs text-green-900 z-10 shadow-lg">
+                                                <p class="font-semibold mb-1">Kondisi Kesehatan:</p>
+                                                <ul class="space-y-1">
+                                                    <li>• Tekanan Darah: 115/75 mmHg (Normal)</li>
+                                                    <li>• Kolesterol: 170 mg/dL (Normal)</li>
+                                                    <li>• Gula Darah: 92 mg/dL (Normal)</li>
+                                                    <li>• BMI: Normal</li>
+                                                </ul>
+                                                <p class="mt-2 text-green-800">✓ Lanjutkan pola hidup sehat. Periksa ulang 3 bulan.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="showMemberDetail('Siti Nurhaliza')" class="w-full text-white py-2 rounded-lg font-medium transition text-sm" style="background-color: #8e4682;" onmouseover="this.style.backgroundColor='#7a3d6e'" onmouseout="this.style.backgroundColor='#8e4682'">
+                                    Lihat Detail
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Member Card 3 -->
+                        <div class="bg-white rounded-lg shadow hover:shadow-lg transition overflow-hidden">
+                            <div class="h-24" style="background-color: white;"></div>
+                            <div class="px-6 pb-6">
+                                <div class="flex justify-center -mt-12 mb-4">
+                                    <img src="https://ui-avatars.com/api/?name=Dian&background=a6599e&color=fff" alt="Avatar" class="w-20 h-20 rounded-full border-4 border-white">
+                                </div>
+                                <div class="text-center mb-4">
+                                    <h3 class="text-lg font-bold text-gray-800">Dian Pratama</h3>
+                                    <p class="text-sm text-gray-600">Anak</p>
+                                    <p class="text-xs text-gray-500 mt-1">NIK: 3201234567890125</p>
+                                </div>
+                                <div class="bg-gray-50 rounded p-3 mb-4 space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Usia</span>
+                                        <span class="font-medium text-gray-800">18 tahun</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">Status</span>
+                                        <div class="relative group">
+                                            <div class="flex items-center gap-1 cursor-help">
+                                                <span class="font-medium text-yellow-600">Perlu Kontrol</span>
+                                                <i class="fas fa-info-circle text-yellow-600 text-xs"></i>
+                                            </div>
+                                            <div class="hidden group-hover:block absolute right-0 bottom-full mb-2 w-56 bg-yellow-50 border border-yellow-200 rounded-lg p-3 text-xs text-yellow-900 z-10 shadow-lg">
+                                                <p class="font-semibold mb-1">Kondisi Kesehatan:</p>
+                                                <ul class="space-y-1">
+                                                    <li>• Tekanan Darah: 110/70 mmHg (Normal)</li>
+                                                    <li>• Kolesterol: 160 mg/dL (Normal)</li>
+                                                    <li>• Gula Darah: 88 mg/dL (Normal)</li>
+                                                    <li>• Berat Badan: Tren naik</li>
+                                                </ul>
+                                                <p class="mt-2 text-yellow-800">⚠ Pantau berat badan dan pola makan. Periksa 1 bulan.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="showMemberDetail('Dian Pratama')" class="w-full text-white py-2 rounded-lg font-medium transition text-sm" style="background-color: #8e4682;" onmouseover="this.style.backgroundColor='#7a3d6e'" onmouseout="this.style.backgroundColor='#8e4682'">
+                                    Lihat Detail
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Member Card 4 -->
+                        <div class="bg-white rounded-lg shadow hover:shadow-lg transition overflow-hidden">
+                            <div class="h-24" style="background-color: white;"></div>
+                            <div class="px-6 pb-6">
+                                <div class="flex justify-center -mt-12 mb-4">
+                                    <img src="https://ui-avatars.com/api/?name=Rini&background=a6599e&color=fff" alt="Avatar" class="w-20 h-20 rounded-full border-4 border-white">
+                                </div>
+                                <div class="text-center mb-4">
+                                    <h3 class="text-lg font-bold text-gray-800">Rini Kusuma</h3>
+                                    <p class="text-sm text-gray-600">Anak</p>
+                                    <p class="text-xs text-gray-500 mt-1">NIK: 3201234567890126</p>
+                                </div>
+                                <div class="bg-gray-50 rounded p-3 mb-4 space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Usia</span>
+                                        <span class="font-medium text-gray-800">15 tahun</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">Status</span>
+                                        <div class="relative group">
+                                            <div class="flex items-center gap-1 cursor-help">
+                                                <span class="font-medium text-green-600">Sehat</span>
+                                                <i class="fas fa-info-circle text-green-600 text-xs"></i>
+                                            </div>
+                                            <div class="hidden group-hover:block absolute right-0 bottom-full mb-2 w-56 bg-green-50 border border-green-200 rounded-lg p-3 text-xs text-green-900 z-10 shadow-lg">
+                                                <p class="font-semibold mb-1">Kondisi Kesehatan:</p>
+                                                <ul class="space-y-1">
+                                                    <li>• Tekanan Darah: 105/68 mmHg (Normal)</li>
+                                                    <li>• Kolesterol: 150 mg/dL (Normal)</li>
+                                                    <li>• Gula Darah: 85 mg/dL (Normal)</li>
+                                                    <li>• Pertumbuhan: Sesuai usia</li>
+                                                </ul>
+                                                <p class="mt-2 text-green-800">✓ Lanjutkan pola hidup sehat. Periksa 6 bulan.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="showMemberDetail('Rini Kusuma')" class="w-full text-white py-2 rounded-lg font-medium transition text-sm" style="background-color: #8e4682;" onmouseover="this.style.backgroundColor='#7a3d6e'" onmouseout="this.style.backgroundColor='#8e4682'">
+                                    Lihat Detail
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Member Card 5 -->
+                        <div class="bg-white rounded-lg shadow hover:shadow-lg transition overflow-hidden">
+                            <div class="h-24" style="background-color: white;"></div>
+                            <div class="px-6 pb-6">
+                                <div class="flex justify-center -mt-12 mb-4">
+                                    <img src="https://ui-avatars.com/api/?name=Yoga&background=a6599e&color=fff" alt="Avatar" class="w-20 h-20 rounded-full border-4 border-white">
+                                </div>
+                                <div class="text-center mb-4">
+                                    <h3 class="text-lg font-bold text-gray-800">Yoga Pratama</h3>
+                                    <p class="text-sm text-gray-600">Anak</p>
+                                    <p class="text-xs text-gray-500 mt-1">NIK: 3201234567890127</p>
+                                </div>
+                                <div class="bg-gray-50 rounded p-3 mb-4 space-y-2 text-sm">
+                                    <div class="flex justify-between">
+                                        <span class="text-gray-600">Usia</span>
+                                        <span class="font-medium text-gray-800">8 tahun</span>
+                                    </div>
+                                    <div class="flex justify-between items-center">
+                                        <span class="text-gray-600">Status</span>
+                                        <div class="relative group">
+                                            <div class="flex items-center gap-1 cursor-help">
+                                                <span class="font-medium text-green-600">Sehat</span>
+                                                <i class="fas fa-info-circle text-green-600 text-xs"></i>
+                                            </div>
+                                            <div class="hidden group-hover:block absolute right-0 bottom-full mb-2 w-56 bg-green-50 border border-green-200 rounded-lg p-3 text-xs text-green-900 z-10 shadow-lg">
+                                                <p class="font-semibold mb-1">Kondisi Kesehatan:</p>
+                                                <ul class="space-y-1">
+                                                    <li>• Tekanan Darah: 95/60 mmHg (Normal)</li>
+                                                    <li>• Kolesterol: 140 mg/dL (Normal)</li>
+                                                    <li>• Gula Darah: 80 mg/dL (Normal)</li>
+                                                    <li>• Pertumbuhan: Sesuai usia</li>
+                                                </ul>
+                                                <p class="mt-2 text-green-800">✓ Lanjutkan pola hidup sehat. Periksa 6 bulan.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <button onclick="showMemberDetail('Yoga Pratama')" class="w-full text-white py-2 rounded-lg font-medium transition text-sm" style="background-color: #8e4682;" onmouseover="this.style.backgroundColor='#7a3d6e'" onmouseout="this.style.backgroundColor='#8e4682'">
+                                    Lihat Detail
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Member Detail Modal -->
+                <div id="member-detail-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+                    <div class="bg-white rounded-lg shadow-xl max-w-4xl w-full max-h-screen overflow-y-auto">
+                        <!-- Modal Header -->
+                        <div class="text-white p-6 flex justify-between items-center sticky top-0" style="background: linear-gradient(to right, #8e4682, #a6599e);">
+                            <h2 id="modal-title" class="text-2xl font-bold">Detail Anggota</h2>
+                            <button onclick="closeMemberDetail()" class="text-2xl hover:text-gray-200">×</button>
+                        </div>
+
+                        <!-- Modal Content -->
+                        <div class="p-6">
+                            <!-- Data Diri -->
+                            <div class="mb-8">
+                                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                                    <i class="fas fa-user-circle text-blue-500"></i>
+                                    Data Diri
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                    <div class="bg-gray-50 p-4 rounded">
+                                        <p class="text-sm text-gray-600">Nama Lengkap</p>
+                                        <p id="member-name" class="text-lg font-semibold text-gray-800">-</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded">
+                                        <p class="text-sm text-gray-600">NIK</p>
+                                        <p id="member-nik" class="text-lg font-semibold text-gray-800">-</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded">
+                                        <p class="text-sm text-gray-600">Tanggal Lahir</p>
+                                        <p id="member-dob" class="text-lg font-semibold text-gray-800">-</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded">
+                                        <p class="text-sm text-gray-600">Usia</p>
+                                        <p id="member-age" class="text-lg font-semibold text-gray-800">-</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded">
+                                        <p class="text-sm text-gray-600">Jenis Kelamin</p>
+                                        <p id="member-gender" class="text-lg font-semibold text-gray-800">-</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded">
+                                        <p class="text-sm text-gray-600">Hubungan Keluarga</p>
+                                        <p id="member-relation" class="text-lg font-semibold text-gray-800">-</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Data Pemeriksaan -->
+                            <div class="mb-8">
+                                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                                    <i class="fas fa-stethoscope text-green-500"></i>
+                                    Data Pemeriksaan Terakhir
+                                </h3>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="bg-gray-50 p-4 rounded">
+                                        <p class="text-sm text-gray-600">Tekanan Darah</p>
+                                        <p id="member-bp" class="text-lg font-semibold text-gray-800">-</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded">
+                                        <p class="text-sm text-gray-600">Berat Badan</p>
+                                        <p id="member-weight" class="text-lg font-semibold text-gray-800">-</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded">
+                                        <p class="text-sm text-gray-600">Tinggi Badan</p>
+                                        <p id="member-height" class="text-lg font-semibold text-gray-800">-</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded">
+                                        <p class="text-sm text-gray-600">Kolesterol</p>
+                                        <p id="member-cholesterol" class="text-lg font-semibold text-gray-800">-</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded">
+                                        <p class="text-sm text-gray-600">Gula Darah</p>
+                                        <p id="member-glucose" class="text-lg font-semibold text-gray-800">-</p>
+                                    </div>
+                                    <div class="bg-gray-50 p-4 rounded">
+                                        <p class="text-sm text-gray-600">Tanggal Pemeriksaan</p>
+                                        <p id="member-checkup-date" class="text-lg font-semibold text-gray-800">-</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Grafik Pemeriksaan -->
+                            <div class="mb-8">
+                                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                                    <i class="fas fa-chart-line text-purple-500"></i>
+                                    Grafik Perkembangan
+                                </h3>
+                                <div class="bg-gray-50 p-6 rounded">
+                                    <canvas id="weight-chart" class="max-h-80"></canvas>
+                                </div>
+                            </div>
+
+                            <!-- Riwayat Pemeriksaan -->
+                            <div>
+                                <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                                    <i class="fas fa-history text-orange-500"></i>
+                                    Riwayat Pemeriksaan
+                                </h3>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-sm">
+                                        <thead class="bg-gray-100">
+                                            <tr>
+                                                <th class="px-4 py-2 text-left text-gray-700 font-semibold">Tanggal</th>
+                                                <th class="px-4 py-2 text-left text-gray-700 font-semibold">Jenis Pemeriksaan</th>
+                                                <th class="px-4 py-2 text-left text-gray-700 font-semibold">Hasil</th>
+                                                <th class="px-4 py-2 text-left text-gray-700 font-semibold">Catatan</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody class="divide-y divide-gray-200">
+                                            <tr>
+                                                <td class="px-4 py-3 text-gray-700">20 Apr 2026</td>
+                                                <td class="px-4 py-3 text-gray-700">Pemeriksaan Rutin</td>
+                                                <td class="px-4 py-3"><span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">Normal</span></td>
+                                                <td class="px-4 py-3 text-gray-600">Tekanan darah baik</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="px-4 py-3 text-gray-700">15 Apr 2026</td>
+                                                <td class="px-4 py-3 text-gray-700">Vaksinasi</td>
+                                                <td class="px-4 py-3"><span class="bg-blue-100 text-blue-700 px-2 py-1 rounded text-xs">Selesai</span></td>
+                                                <td class="px-4 py-3 text-gray-600">Vaksinasi lengkap</td>
+                                            </tr>
+                                            <tr>
+                                                <td class="px-4 py-3 text-gray-700">10 Apr 2026</td>
+                                                <td class="px-4 py-3 text-gray-700">Pengecekan Gula Darah</td>
+                                                <td class="px-4 py-3"><span class="bg-green-100 text-green-700 px-2 py-1 rounded text-xs">Normal</span></td>
+                                                <td class="px-4 py-3 text-gray-600">Gula darah dalam batas normal</td>
+                                            </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modal Footer -->
+                        <div class="bg-gray-50 px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
+                            <button onclick="closeMemberDetail()" class="px-6 py-2 bg-gray-300 hover:bg-gray-400 text-gray-800 rounded-lg font-medium transition">
+                                Tutup
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Riwayat Pemeriksaan Section -->
+                <div id="riwayat-pemeriksaan" class="section hidden">
+                    <div class="bg-white rounded-lg shadow p-6 mb-6">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+                            <i class="fas fa-history" style="color: #8e4682;"></i>
+                            Riwayat Pemeriksaan Keluarga
+                        </h3>
+
+                        <!-- Member Selection Tab -->
+                        <div class="mb-6">
+                            <div class="flex gap-2 mb-6 overflow-x-auto pb-2">
+                                <button class="member-tab-btn px-4 py-2 rounded-lg font-medium text-sm transition whitespace-nowrap bg-blue-100 text-blue-700" style="background-color: #e8f0fe; color: #1a73e8;" onclick="filterCheckupByMember('all')">
+                                    Semua Anggota
+                                </button>
+                                <button class="member-tab-btn px-4 py-2 rounded-lg font-medium text-sm transition whitespace-nowrap bg-gray-100 text-gray-700 hover:bg-gray-200" onclick="filterCheckupByMember('Budi Santoso')">
+                                    Budi Santoso
+                                </button>
+                                <button class="member-tab-btn px-4 py-2 rounded-lg font-medium text-sm transition whitespace-nowrap bg-gray-100 text-gray-700 hover:bg-gray-200" onclick="filterCheckupByMember('Siti Nurhaliza')">
+                                    Siti Nurhaliza
+                                </button>
+                                <button class="member-tab-btn px-4 py-2 rounded-lg font-medium text-sm transition whitespace-nowrap bg-gray-100 text-gray-700 hover:bg-gray-200" onclick="filterCheckupByMember('Dian Pratama')">
+                                    Dian Pratama
+                                </button>
+                                <button class="member-tab-btn px-4 py-2 rounded-lg font-medium text-sm transition whitespace-nowrap bg-gray-100 text-gray-700 hover:bg-gray-200" onclick="filterCheckupByMember('Rini Kusuma')">
+                                    Rini Kusuma
+                                </button>
+                                <button class="member-tab-btn px-4 py-2 rounded-lg font-medium text-sm transition whitespace-nowrap bg-gray-100 text-gray-700 hover:bg-gray-200" onclick="filterCheckupByMember('Yoga Pratama')">
+                                    Yoga Pratama
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Checkup History Cards -->
+                        <div id="checkup-history-container" class="grid grid-cols-1 gap-8">
+                            <!-- Cards will be populated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Section -->
+                <div id="profile" class="section hidden">
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <!-- Profile Card -->
+                        <div class="lg:col-span-1">
+                            <div class="bg-white rounded-lg shadow p-6 text-center">
+                                <img src="https://ui-avatars.com/api/?name=Budi+Santoso&background=a6599e&color=fff&size=150" alt="Avatar" class="w-24 h-24 rounded-full mx-auto mb-4">
+                                <h3 class="text-xl font-bold text-gray-800">Budi Santoso</h3>
+                                <p class="text-gray-600 text-sm">Kepala Keluarga</p>
+                                <div class="mt-4 p-3 rounded" style="background-color: #f3e8f3;">
+                                    <p class="text-xs text-gray-600">NIK</p>
+                                    <p class="text-sm font-mono font-semibold text-gray-800">3201234567890123</p>
+                                </div>
+                                <div class="mt-4 p-3 bg-green-50 rounded">
+                                    <p class="text-xs text-gray-600">Status</p>
+                                    <p class="text-sm font-semibold text-green-600">Aktif</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Edit Profile Form -->
+                        <div class="lg:col-span-2">
+                            <div class="bg-white rounded-lg shadow p-6">
+                                <h3 class="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2">
+                                    <i class="fas fa-edit" style="color: #8e4682;"></i>
+                                    Kelola Profile
+                                </h3>
+
+                                <!-- Data Diri Tab -->
+                                <div class="mb-6">
+                                    <div class="flex gap-4 mb-6 border-b border-gray-200">
+                                        <button id="tab-data-diri" class="tab-btn px-4 py-2 border-b-2 font-medium" style="border-color: #8e4682; color: #8e4682;" onclick="switchTab('data-diri')">
+                                            Data Diri
+                                        </button>
+                                        <button id="tab-password" class="tab-btn px-4 py-2 text-gray-600 font-medium hover:text-gray-800" onclick="switchTab('password')">
+                                            Ubah Password
+                                        </button>
+                                    </div>
+
+                                    <!-- Data Diri Tab Content -->
+                                    <div id="tab-content-data-diri" class="space-y-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">Nama Lengkap</label>
+                                            <input type="text" value="Budi Santoso" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2" style="--tw-ring-color: #8e4682;" placeholder="Masukkan nama lengkap">
+                                        </div>
+
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">NIK</label>
+                                                <input type="text" value="3201234567890123" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2" style="--tw-ring-color: #8e4682;" placeholder="Masukkan NIK" readonly>
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">Tanggal Lahir</label>
+                                                <input type="date" value="1981-05-15" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2" style="--tw-ring-color: #8e4682;">
+                                            </div>
+                                        </div>
+
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">Jenis Kelamin</label>
+                                                <select class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2" style="--tw-ring-color: #8e4682;">
+                                                    <option selected>Laki-laki</option>
+                                                    <option>Perempuan</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700 mb-2">No. Telepon</label>
+                                                <input type="tel" value="+62 812 3456 7890" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2" style="--tw-ring-color: #8e4682;" placeholder="Masukkan no. telepon">
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">Email</label>
+                                            <input type="email" value="budi.santoso@email.com" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2" style="--tw-ring-color: #8e4682;" placeholder="Masukkan email">
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">Alamat</label>
+                                            <textarea class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2" style="--tw-ring-color: #8e4682;" rows="3" placeholder="Masukkan alamat lengkap">Jl. Merdeka No. 123, Jakarta Selatan 12345</textarea>
+                                        </div>
+
+                                        <div class="flex gap-3 pt-4">
+                                            <button class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 rounded-lg font-medium transition">
+                                                Batal
+                                            </button>
+                                            <button class="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg font-medium transition">
+                                                <i class="fas fa-save mr-2"></i>Simpan Perubahan
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <!-- Password Tab Content -->
+                                    <div id="tab-content-password" class="hidden space-y-4">
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">Password Lama</label>
+                                            <div class="relative">
+                                                <input id="oldPassword" type="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2" style="--tw-ring-color: #8e4682;" placeholder="Masukkan password lama">
+                                                <button type="button" class="absolute right-3 top-2.5 text-gray-500 hover:text-gray-700" onclick="togglePasswordVisibility('oldPassword')">
+                                                    <i class="fas fa-eye" id="icon-oldPassword"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">Password Baru</label>
+                                            <div class="relative">
+                                                <input id="newPassword" type="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2" style="--tw-ring-color: #8e4682;" placeholder="Masukkan password baru">
+                                                <button type="button" class="absolute right-3 top-2.5 text-gray-500 hover:text-gray-700" onclick="togglePasswordVisibility('newPassword')">
+                                                    <i class="fas fa-eye" id="icon-newPassword"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700 mb-2">Konfirmasi Password Baru</label>
+                                            <div class="relative">
+                                                <input id="confirmPassword" type="password" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2" style="--tw-ring-color: #8e4682;" placeholder="Konfirmasi password baru">
+                                                <button type="button" class="absolute right-3 top-2.5 text-gray-500 hover:text-gray-700" onclick="togglePasswordVisibility('confirmPassword')">
+                                                    <i class="fas fa-eye" id="icon-confirmPassword"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+
+                                        <div class="border rounded p-3 text-sm" style="background-color: #f3e8f3; border-color: #d4b3d4; color: #8e4682;">
+                                            <i class="fas fa-info-circle mr-2"></i>
+                                            Password harus terdiri dari minimal 8 karakter dengan kombinasi huruf, angka, dan simbol.
+                                        </div>
+
+                                        <div class="flex gap-3 pt-4">
+                                            <button type="button" class="flex-1 bg-red-500 hover:bg-red-600 text-white py-2 rounded-lg font-medium transition" onclick="resetPasswordForm()">
+                                                Batal
+                                            </button>
+                                            <button class="flex-1 bg-green-500 hover:bg-green-600 text-white py-2 rounded-lg font-medium transition">
+                                                <i class="fas fa-check mr-2"></i>Ubah Password
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Member Data
+        const memberData = {
+            'Budi Santoso': {
+                name: 'Budi Santoso',
+                nik: '3201234567890123',
+                dob: '15 Mei 1981',
+                age: '45 tahun',
+                gender: 'Laki-laki',
+                relation: 'Kepala Keluarga',
+                bp: '120/80 mmHg',
+                weight: '70 kg',
+                height: '170 cm',
+                cholesterol: '180 mg/dL',
+                glucose: '95 mg/dL',
+                checkupDate: '20 April 2026',
+                weightHistory: [65, 67, 68, 69, 70, 70, 70],
+                dateLabels: ['Apr 1', 'Apr 8', 'Apr 15', 'Apr 16', 'Apr 18', 'Apr 19', 'Apr 20']
+            },
+            'Siti Nurhaliza': {
+                name: 'Siti Nurhaliza',
+                nik: '3201234567890124',
+                dob: '22 Agustus 1984',
+                age: '42 tahun',
+                gender: 'Perempuan',
+                relation: 'Istri',
+                bp: '115/75 mmHg',
+                weight: '62 kg',
+                height: '160 cm',
+                cholesterol: '170 mg/dL',
+                glucose: '92 mg/dL',
+                checkupDate: '18 April 2026',
+                weightHistory: [60, 60, 61, 61, 62, 62, 62],
+                dateLabels: ['Apr 1', 'Apr 8', 'Apr 15', 'Apr 16', 'Apr 18', 'Apr 19', 'Apr 20']
+            },
+            'Dian Pratama': {
+                name: 'Dian Pratama',
+                nik: '3201234567890125',
+                dob: '10 Januari 2008',
+                age: '18 tahun',
+                gender: 'Laki-laki',
+                relation: 'Anak',
+                bp: '110/70 mmHg',
+                weight: '65 kg',
+                height: '175 cm',
+                cholesterol: '160 mg/dL',
+                glucose: '88 mg/dL',
+                checkupDate: '19 April 2026',
+                weightHistory: [62, 63, 63, 64, 64, 65, 65],
+                dateLabels: ['Apr 1', 'Apr 8', 'Apr 15', 'Apr 16', 'Apr 18', 'Apr 19', 'Apr 20']
+            },
+            'Rini Kusuma': {
+                name: 'Rini Kusuma',
+                nik: '3201234567890126',
+                dob: '5 Maret 2011',
+                age: '15 tahun',
+                gender: 'Perempuan',
+                relation: 'Anak',
+                bp: '105/68 mmHg',
+                weight: '50 kg',
+                height: '155 cm',
+                cholesterol: '150 mg/dL',
+                glucose: '85 mg/dL',
+                checkupDate: '20 April 2026',
+                weightHistory: [48, 48, 49, 49, 49, 50, 50],
+                dateLabels: ['Apr 1', 'Apr 8', 'Apr 15', 'Apr 16', 'Apr 18', 'Apr 19', 'Apr 20']
+            },
+            'Yoga Pratama': {
+                name: 'Yoga Pratama',
+                nik: '3201234567890127',
+                dob: '12 November 2017',
+                age: '8 tahun',
+                gender: 'Laki-laki',
+                relation: 'Anak',
+                bp: '95/60 mmHg',
+                weight: '30 kg',
+                height: '130 cm',
+                cholesterol: '140 mg/dL',
+                glucose: '80 mg/dL',
+                checkupDate: '20 April 2026',
+                weightHistory: [28, 28, 29, 29, 29, 30, 30],
+                dateLabels: ['Apr 1', 'Apr 8', 'Apr 15', 'Apr 16', 'Apr 18', 'Apr 19', 'Apr 20']
+            }
+        };
+
+        // Checkup History Data per Month
+        const checkupHistory = {
+            'Budi Santoso': [
+                {
+                    month: 'April 2026',
+                    checkups: [
+                        { date: '20 April 2026', weight: '70 kg', bp: '120/80 mmHg', cholesterol: '180 mg/dL', glucose: '95 mg/dL', status: 'Sehat' },
+                        { date: '13 April 2026', weight: '70 kg', bp: '122/82 mmHg', cholesterol: '182 mg/dL', glucose: '96 mg/dL', status: 'Sehat' },
+                        { date: '06 April 2026', weight: '69 kg', bp: '120/80 mmHg', cholesterol: '180 mg/dL', glucose: '94 mg/dL', status: 'Sehat' }
+                    ],
+                    historicalWeights: [65, 67, 68, 69, 70, 70, 70],
+                    historicalDates: ['Apr 1', 'Apr 8', 'Apr 15', 'Apr 16', 'Apr 18', 'Apr 19', 'Apr 20']
+                },
+                {
+                    month: 'Maret 2026',
+                    checkups: [
+                        { date: '30 Maret 2026', weight: '68 kg', bp: '119/79 mmHg', cholesterol: '178 mg/dL', glucose: '93 mg/dL', status: 'Sehat' },
+                        { date: '23 Maret 2026', weight: '67 kg', bp: '118/78 mmHg', cholesterol: '175 mg/dL', glucose: '92 mg/dL', status: 'Sehat' },
+                        { date: '16 Maret 2026', weight: '67 kg', bp: '120/80 mmHg', cholesterol: '180 mg/dL', glucose: '94 mg/dL', status: 'Sehat' }
+                    ],
+                    historicalWeights: [63, 65, 66, 67, 67, 67, 68],
+                    historicalDates: ['Mar 1', 'Mar 8', 'Mar 15', 'Mar 16', 'Mar 18', 'Mar 19', 'Mar 30']
+                },
+                {
+                    month: 'Februari 2026',
+                    checkups: [
+                        { date: '28 Februari 2026', weight: '65 kg', bp: '119/79 mmHg', cholesterol: '176 mg/dL', glucose: '92 mg/dL', status: 'Sehat' },
+                        { date: '21 Februari 2026', weight: '64 kg', bp: '118/78 mmHg', cholesterol: '174 mg/dL', glucose: '91 mg/dL', status: 'Sehat' }
+                    ],
+                    historicalWeights: [60, 62, 63, 64, 64, 65, 65],
+                    historicalDates: ['Feb 1', 'Feb 8', 'Feb 15', 'Feb 16', 'Feb 18', 'Feb 26', 'Feb 28']
+                }
+            ],
+            'Siti Nurhaliza': [
+                {
+                    month: 'April 2026',
+                    checkups: [
+                        { date: '18 April 2026', weight: '62 kg', bp: '115/75 mmHg', cholesterol: '170 mg/dL', glucose: '92 mg/dL', status: 'Sehat' },
+                        { date: '11 April 2026', weight: '61 kg', bp: '114/74 mmHg', cholesterol: '168 mg/dL', glucose: '91 mg/dL', status: 'Sehat' },
+                        { date: '04 April 2026', weight: '60 kg', bp: '115/75 mmHg', cholesterol: '170 mg/dL', glucose: '92 mg/dL', status: 'Sehat' }
+                    ],
+                    historicalWeights: [60, 60, 61, 61, 62, 62, 62],
+                    historicalDates: ['Apr 1', 'Apr 8', 'Apr 15', 'Apr 16', 'Apr 18', 'Apr 19', 'Apr 20']
+                },
+                {
+                    month: 'Maret 2026',
+                    checkups: [
+                        { date: '30 Maret 2026', weight: '60 kg', bp: '114/74 mmHg', cholesterol: '168 mg/dL', glucose: '91 mg/dL', status: 'Sehat' },
+                        { date: '23 Maret 2026', weight: '59 kg', bp: '113/73 mmHg', cholesterol: '166 mg/dL', glucose: '90 mg/dL', status: 'Sehat' }
+                    ],
+                    historicalWeights: [58, 59, 59, 60, 60, 60, 60],
+                    historicalDates: ['Mar 1', 'Mar 8', 'Mar 15', 'Mar 16', 'Mar 18', 'Mar 19', 'Mar 30']
+                }
+            ],
+            'Dian Pratama': [
+                {
+                    month: 'April 2026',
+                    checkups: [
+                        { date: '19 April 2026', weight: '65 kg', bp: '110/70 mmHg', cholesterol: '160 mg/dL', glucose: '88 mg/dL', status: 'Perlu Kontrol' },
+                        { date: '12 April 2026', weight: '64 kg', bp: '109/69 mmHg', cholesterol: '158 mg/dL', glucose: '87 mg/dL', status: 'Sehat' },
+                        { date: '05 April 2026', weight: '63 kg', bp: '110/70 mmHg', cholesterol: '160 mg/dL', glucose: '88 mg/dL', status: 'Sehat' }
+                    ],
+                    historicalWeights: [62, 63, 63, 64, 64, 65, 65],
+                    historicalDates: ['Apr 1', 'Apr 8', 'Apr 15', 'Apr 16', 'Apr 18', 'Apr 19', 'Apr 20']
+                },
+                {
+                    month: 'Maret 2026',
+                    checkups: [
+                        { date: '28 Maret 2026', weight: '62 kg', bp: '109/69 mmHg', cholesterol: '158 mg/dL', glucose: '87 mg/dL', status: 'Sehat' }
+                    ],
+                    historicalWeights: [60, 60, 61, 61, 62, 62, 62],
+                    historicalDates: ['Mar 1', 'Mar 8', 'Mar 15', 'Mar 16', 'Mar 18', 'Mar 19', 'Mar 30']
+                }
+            ],
+            'Rini Kusuma': [
+                {
+                    month: 'April 2026',
+                    checkups: [
+                        { date: '20 April 2026', weight: '50 kg', bp: '105/68 mmHg', cholesterol: '150 mg/dL', glucose: '85 mg/dL', status: 'Sehat' },
+                        { date: '13 April 2026', weight: '50 kg', bp: '104/67 mmHg', cholesterol: '148 mg/dL', glucose: '84 mg/dL', status: 'Sehat' },
+                        { date: '06 April 2026', weight: '49 kg', bp: '105/68 mmHg', cholesterol: '150 mg/dL', glucose: '85 mg/dL', status: 'Sehat' }
+                    ],
+                    historicalWeights: [48, 48, 49, 49, 49, 50, 50],
+                    historicalDates: ['Apr 1', 'Apr 8', 'Apr 15', 'Apr 16', 'Apr 18', 'Apr 19', 'Apr 20']
+                },
+                {
+                    month: 'Maret 2026',
+                    checkups: [
+                        { date: '30 Maret 2026', weight: '48 kg', bp: '104/67 mmHg', cholesterol: '148 mg/dL', glucose: '84 mg/dL', status: 'Sehat' }
+                    ],
+                    historicalWeights: [47, 47, 48, 48, 48, 48, 48],
+                    historicalDates: ['Mar 1', 'Mar 8', 'Mar 15', 'Mar 16', 'Mar 18', 'Mar 19', 'Mar 30']
+                }
+            ],
+            'Yoga Pratama': [
+                {
+                    month: 'April 2026',
+                    checkups: [
+                        { date: '20 April 2026', weight: '30 kg', bp: '95/60 mmHg', cholesterol: '140 mg/dL', glucose: '80 mg/dL', status: 'Sehat' },
+                        { date: '13 April 2026', weight: '30 kg', bp: '94/59 mmHg', cholesterol: '138 mg/dL', glucose: '79 mg/dL', status: 'Sehat' },
+                        { date: '06 April 2026', weight: '29 kg', bp: '95/60 mmHg', cholesterol: '140 mg/dL', glucose: '80 mg/dL', status: 'Sehat' }
+                    ],
+                    historicalWeights: [28, 28, 29, 29, 29, 30, 30],
+                    historicalDates: ['Apr 1', 'Apr 8', 'Apr 15', 'Apr 16', 'Apr 18', 'Apr 19', 'Apr 20']
+                },
+                {
+                    month: 'Maret 2026',
+                    checkups: [
+                        { date: '30 Maret 2026', weight: '28 kg', bp: '94/59 mmHg', cholesterol: '138 mg/dL', glucose: '79 mg/dL', status: 'Sehat' }
+                    ],
+                    historicalWeights: [27, 27, 28, 28, 28, 28, 28],
+                    historicalDates: ['Mar 1', 'Mar 8', 'Mar 15', 'Mar 16', 'Mar 18', 'Mar 19', 'Mar 30']
+                }
+            ]
+        };
+
+        let currentChart = null;
+
+        // Show Section
+        function showSection(sectionName) {
+            // Hide all sections
+            document.querySelectorAll('.section').forEach(section => {
+                section.classList.add('hidden');
+            });
+
+            // Show selected section
+            document.getElementById(sectionName).classList.remove('hidden');
+
+            // Update nav button active state
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('active');
+                btn.style.backgroundColor = 'transparent';
+                btn.style.boxShadow = 'none';
+            });
+            event.target.closest('.nav-btn').classList.add('active');
+
+            // Update page title
+            const titles = {
+                'dashboard': 'Dashboard',
+                'anggota-keluarga': 'Anggota Keluarga',
+                'riwayat-pemeriksaan': 'Riwayat Pemeriksaan Keluarga',
+                'profile': 'Profile Saya'
+            };
+            document.getElementById('page-title').textContent = titles[sectionName];
+
+            // Render checkup history when riwayat-pemeriksaan section is shown
+            if (sectionName === 'riwayat-pemeriksaan') {
+                renderCheckupHistory('all');
+            }
+        }
+
+        // Show Member Detail
+        function showMemberDetail(memberName) {
+            const data = memberData[memberName];
+            if (!data) return;
+
+            // Fill member data
+            document.getElementById('modal-title').textContent = `Detail ${memberName}`;
+            document.getElementById('member-name').textContent = data.name;
+            document.getElementById('member-nik').textContent = data.nik;
+            document.getElementById('member-dob').textContent = data.dob;
+            document.getElementById('member-age').textContent = data.age;
+            document.getElementById('member-gender').textContent = data.gender;
+            document.getElementById('member-relation').textContent = data.relation;
+            document.getElementById('member-bp').textContent = data.bp;
+            document.getElementById('member-weight').textContent = data.weight;
+            document.getElementById('member-height').textContent = data.height;
+            document.getElementById('member-cholesterol').textContent = data.cholesterol;
+            document.getElementById('member-glucose').textContent = data.glucose;
+            document.getElementById('member-checkup-date').textContent = data.checkupDate;
+
+            // Show modal
+            document.getElementById('member-detail-modal').classList.remove('hidden');
+
+            // Create chart
+            setTimeout(() => {
+                createWeightChart(data.weightHistory, data.dateLabels);
+            }, 100);
+        }
+
+        // Close Member Detail
+        function closeMemberDetail() {
+            document.getElementById('member-detail-modal').classList.add('hidden');
+            if (currentChart) {
+                currentChart.destroy();
+            }
+        }
+
+        // Create Weight Chart
+        function createWeightChart(data, labels) {
+            if (currentChart) {
+                currentChart.destroy();
+            }
+
+            const ctx = document.getElementById('weight-chart').getContext('2d');
+            currentChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Berat Badan (kg)',
+                        data: data,
+                        borderColor: '#3B82F6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 4,
+                        pointBackgroundColor: '#3B82F6',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: true,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: {
+                                usePointStyle: true,
+                                padding: 20,
+                                font: { size: 12 }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Toggle Password Visibility
+        function togglePasswordVisibility(fieldId) {
+            const passwordField = document.getElementById(fieldId);
+            const iconField = document.getElementById(`icon-${fieldId}`);
+            
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                iconField.classList.remove('fa-eye');
+                iconField.classList.add('fa-eye-slash');
+            } else {
+                passwordField.type = 'password';
+                iconField.classList.remove('fa-eye-slash');
+                iconField.classList.add('fa-eye');
+            }
+        }
+
+        // Reset Password Form
+        function resetPasswordForm() {
+            // Clear all password fields
+            document.getElementById('oldPassword').value = '';
+            document.getElementById('newPassword').value = '';
+            document.getElementById('confirmPassword').value = '';
+
+            // Reset icon visibility back to eye
+            document.getElementById('icon-oldPassword').classList.remove('fa-eye-slash');
+            document.getElementById('icon-oldPassword').classList.add('fa-eye');
+            document.getElementById('icon-newPassword').classList.remove('fa-eye-slash');
+            document.getElementById('icon-newPassword').classList.add('fa-eye');
+            document.getElementById('icon-confirmPassword').classList.remove('fa-eye-slash');
+            document.getElementById('icon-confirmPassword').classList.add('fa-eye');
+
+            // Reset password fields type back to password
+            document.getElementById('oldPassword').type = 'password';
+            document.getElementById('newPassword').type = 'password';
+            document.getElementById('confirmPassword').type = 'password';
+        }
+
+        // Switch Tab
+        function switchTab(tabName) {
+            // Hide all tab contents
+            document.querySelectorAll('[id^="tab-content-"]').forEach(content => {
+                content.classList.add('hidden');
+            });
+
+            // Show selected tab content
+            document.getElementById(`tab-content-${tabName}`).classList.remove('hidden');
+
+            // Update tab buttons
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-b-2', 'border-blue-500', 'text-blue-600');
+                btn.classList.add('text-gray-600', 'hover:text-gray-800');
+            });
+
+            document.getElementById(`tab-${tabName}`).classList.add('border-b-2', 'border-blue-500', 'text-blue-600');
+            document.getElementById(`tab-${tabName}`).classList.remove('text-gray-600', 'hover:text-gray-800');
+        }
+
+        // Filter Checkup by Member
+        let currentFilterMember = 'all';
+        let memberCharts = {};
+
+        function filterCheckupByMember(memberName) {
+            currentFilterMember = memberName;
+            
+            // Update tab button active state
+            document.querySelectorAll('.member-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-blue-100', 'text-blue-700');
+                btn.classList.add('bg-gray-100', 'text-gray-700');
+            });
+            event.target.classList.remove('bg-gray-100', 'text-gray-700');
+            event.target.classList.add('bg-blue-100', 'text-blue-700');
+            
+            renderCheckupHistory(memberName);
+        }
+
+        // Render Checkup History
+        function renderCheckupHistory(filter) {
+            const container = document.getElementById('checkup-history-container');
+            container.innerHTML = '';
+
+            let membersToDisplay = [];
+            if (filter === 'all') {
+                membersToDisplay = ['Budi Santoso', 'Siti Nurhaliza', 'Dian Pratama', 'Rini Kusuma', 'Yoga Pratama'];
+            } else {
+                membersToDisplay = [filter];
+            }
+
+            membersToDisplay.forEach(memberName => {
+                const history = checkupHistory[memberName];
+                if (!history) return;
+
+                const memberInfo = memberData[memberName];
+                const card = document.createElement('div');
+                card.className = 'bg-white rounded-lg shadow overflow-hidden';
+                card.innerHTML = `
+                    <div class="p-6">
+                        <div class="flex items-center gap-4 mb-6">
+                            <img src="https://ui-avatars.com/api/?name=${memberName}&background=a6599e&color=fff&size=80" alt="${memberName}" class="w-16 h-16 rounded-full">
+                            <div>
+                                <h4 class="text-lg font-bold text-gray-800">${memberName}</h4>
+                                <p class="text-sm text-gray-600">${memberInfo.relation} | ${memberInfo.age}</p>
+                                <p class="text-xs text-gray-500">NIK: ${memberInfo.nik}</p>
+                            </div>
+                        </div>
+
+                        <!-- Tabs for months -->
+                        <div class="border-b border-gray-200 mb-4">
+                            <div class="flex gap-2 overflow-x-auto">
+                                ${history.map((monthData, index) => `
+                                    <button class="month-tab px-4 py-2 text-sm font-medium whitespace-nowrap ${index === 0 ? 'border-b-2 text-blue-600' : 'text-gray-600 hover:text-gray-800'}" style="${index === 0 ? 'border-color: #3B82F6;' : ''}" onclick="switchMonthTab(this, '${memberName}', ${index})">
+                                        ${monthData.month}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+
+                        <!-- Month content -->
+                        <div class="space-y-4 mb-6">
+                            ${history[0].checkups.map(checkup => `
+                                <div class="bg-gray-50 p-4 rounded-lg">
+                                    <div class="flex justify-between items-start mb-3">
+                                        <div>
+                                            <p class="font-medium text-gray-800">${checkup.date}</p>
+                                            <span class="text-xs px-2 py-1 rounded ${checkup.status === 'Sehat' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}">${checkup.status}</span>
+                                        </div>
+                                    </div>
+                                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
+                                        <div>
+                                            <p class="text-gray-600 text-xs">Berat Badan</p>
+                                            <p class="font-semibold text-gray-800">${checkup.weight}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-xs">Tekanan Darah</p>
+                                            <p class="font-semibold text-gray-800">${checkup.bp}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-xs">Kolesterol</p>
+                                            <p class="font-semibold text-gray-800">${checkup.cholesterol}</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-gray-600 text-xs">Gula Darah</p>
+                                            <p class="font-semibold text-gray-800">${checkup.glucose}</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+
+                        <!-- Chart -->
+                        <div class="bg-gray-50 p-4 rounded-lg">
+                            <p class="font-medium text-gray-800 mb-3">Perkembangan Berat Badan</p>
+                            <div style="height: 220px; position: relative;">
+                                <canvas id="chart-${memberName.replace(/\s/g, '-')}"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+
+                // Create chart after card is added
+                setTimeout(() => {
+                    const chartId = `chart-${memberName.replace(/\s/g, '-')}`;
+                    const chartElement = document.getElementById(chartId);
+                    if (chartElement) {
+                        createCheckupChart(memberName, history[0], chartElement);
+                    }
+                }, 100);
+            });
+        }
+
+        // Switch Month Tab
+        function switchMonthTab(button, memberName, monthIndex) {
+            const history = checkupHistory[memberName];
+            const monthData = history[monthIndex];
+            const card = button.closest('.bg-white');
+            
+            // Update tab buttons
+            card.querySelectorAll('.month-tab').forEach(btn => {
+                btn.classList.remove('border-b-2', 'text-blue-600');
+                btn.classList.add('text-gray-600');
+                btn.style.borderColor = 'transparent';
+            });
+            button.classList.add('border-b-2', 'text-blue-600');
+            button.style.borderColor = '#3B82F6';
+
+            // Update checkup content
+            const checkupContainer = card.querySelector('[class*="space-y-4"]');
+            checkupContainer.innerHTML = monthData.checkups.map(checkup => `
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <div class="flex justify-between items-start mb-3">
+                        <div>
+                            <p class="font-medium text-gray-800">${checkup.date}</p>
+                            <span class="text-xs px-2 py-1 rounded ${checkup.status === 'Sehat' ? 'bg-green-100 text-green-700' : 'bg-yellow-100 text-yellow-700'}">${checkup.status}</span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 text-sm">
+                        <div>
+                            <p class="text-gray-600 text-xs">Berat Badan</p>
+                            <p class="font-semibold text-gray-800">${checkup.weight}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600 text-xs">Tekanan Darah</p>
+                            <p class="font-semibold text-gray-800">${checkup.bp}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600 text-xs">Kolesterol</p>
+                            <p class="font-semibold text-gray-800">${checkup.cholesterol}</p>
+                        </div>
+                        <div>
+                            <p class="text-gray-600 text-xs">Gula Darah</p>
+                            <p class="font-semibold text-gray-800">${checkup.glucose}</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            // Update chart
+            const chartId = `chart-${memberName.replace(/\s/g, '-')}`;
+            const chartElement = card.querySelector(`#${chartId}`);
+            if (chartElement) {
+                createCheckupChart(memberName, monthData, chartElement);
+            }
+        }
+
+        // Create Checkup Chart
+        function createCheckupChart(memberName, monthData, canvasElement) {
+            const chartKey = `${memberName}-${new Date().getTime()}`;
+            
+            if (memberCharts[memberName]) {
+                memberCharts[memberName].destroy();
+            }
+
+            const ctx = canvasElement.getContext('2d');
+            memberCharts[memberName] = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: monthData.historicalDates,
+                    datasets: [{
+                        label: 'Berat Badan (kg)',
+                        data: monthData.historicalWeights,
+                        borderColor: '#10B981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        borderWidth: 2,
+                        tension: 0.4,
+                        fill: true,
+                        pointRadius: 3,
+                        pointBackgroundColor: '#10B981',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            labels: {
+                                usePointStyle: true,
+                                padding: 15,
+                                font: { size: 12 }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            grid: { color: 'rgba(0, 0, 0, 0.05)' }
+                        },
+                        x: {
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // News Data
+        const newsData = {
+            1: {
+                title: 'Program Vaksinasi Gratis Bulan Mei',
+                date: '21 Apr 2026',
+                category: 'Penting',
+                badge: 'bg-blue-500',
+                image: 'https://images.unsplash.com/photo-1631217314831-c6227db76b6e?w=600&h=400&fit=crop',
+                content: 'POSYANDU akan mengadakan program vaksinasi gratis untuk seluruh anggota keluarga pada bulan Mei. Program ini merupakan bagian dari upaya kesehatan masyarakat untuk meningkatkan imunitas tubuh terhadap berbagai penyakit berbahaya. Vaksinasi dilakukan oleh tenaga medis profesional dan berstandar internasional.',
+                photos: [
+                    'https://images.unsplash.com/photo-1631217314831-c6227db76b6e?w=300&h=300&fit=crop',
+                    'https://images.unsplash.com/photo-1584308666744-24d5f400f6f8?w=300&h=300&fit=crop',
+                    'https://images.unsplash.com/photo-1642552269194-5b906b6ba148?w=300&h=300&fit=crop'
+                ],
+                eventTime: '08:00 - 14:00 WIB',
+                eventLocation: 'Pusat Kesehatan Masyarakat (POSYANDU) Wilayah A',
+                eventContact: '0812-3456-7890 / admin@posyandu.id'
+            },
+            2: {
+                title: 'Tips Kesehatan: Pola Makan Sehat',
+                date: '19 Apr 2026',
+                category: 'Tips',
+                badge: 'bg-green-500',
+                image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&h=400&fit=crop',
+                content: 'Panduan lengkap tentang pola makan sehat untuk keluarga tercinta. Pola makan yang sehat adalah fondasi dari kehidupan yang sehat. Dengan mengonsumsi makanan bergizi seimbang, Anda dapat terhindar dari berbagai penyakit kronis seperti diabetes, hipertensi, dan penyakit jantung. Konsultasikan dengan petugas kesehatan POSYANDU untuk rencana makan yang disesuaikan dengan kebutuhan keluarga Anda.',
+                photos: [
+                    'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&h=300&fit=crop',
+                    'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300&h=300&fit=crop',
+                    'https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=300&h=300&fit=crop'
+                ]
+            },
+            3: {
+                title: 'Jadwal Kunjungan Tim Medis Ke Lingkungan',
+                date: '18 Apr 2026',
+                category: 'Jadwal',
+                badge: 'bg-purple-500',
+                image: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=600&h=400&fit=crop',
+                content: 'Tim medis POSYANDU akan melakukan kunjungan ke lingkungan Anda untuk memberikan pemeriksaan kesehatan rutin dan edukasi kesehatan kepada masyarakat. Kunjungan ini dilakukan untuk memastikan setiap anggota keluarga dalam kondisi kesehatan yang optimal. Peserta yang menghadiri akan mendapatkan pemeriksaan tekanan darah, pemeriksaan mata, pemeriksaan gigi, serta konsultasi kesehatan gratis.',
+                photos: [
+                    'https://images.unsplash.com/photo-1576091160550-2173dba999ef?w=300&h=300&fit=crop',
+                    'https://images.unsplash.com/photo-1631217314831-c6227db76b6e?w=300&h=300&fit=crop',
+                    'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=300&h=300&fit=crop'
+                ],
+                eventTime: '09:00 - 12:00 WIB',
+                eventLocation: 'Lapangan RT.02 Jln. Merdeka',
+                eventContact: '0812-3456-7890'
+            },
+            4: {
+                title: 'Program Pemeriksaan Kesehatan Rutin',
+                date: '17 Apr 2026',
+                category: 'Program',
+                badge: 'bg-orange-500',
+                image: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=600&h=400&fit=crop',
+                content: 'POSYANDU mengajak seluruh keluarga untuk mengikuti program pemeriksaan kesehatan rutin. Program ini dirancang untuk memberikan layanan kesehatan preventif yang komprehensif kepada setiap anggota keluarga. Dengan pemeriksaan rutin, kami dapat mendeteksi dini berbagai masalah kesehatan dan memberikan penanganan yang tepat. Pemeriksaan kesehatan gratis dilakukan setiap bulan dengan berbagai paket pemeriksaan yang lengkap.',
+                photos: [
+                    'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?w=300&h=300&fit=crop',
+                    'https://images.unsplash.com/photo-1631217314831-c6227db76b6e?w=300&h=300&fit=crop',
+                    'https://images.unsplash.com/photo-1584308666744-24d5f400f6f8?w=300&h=300&fit=crop'
+                ],
+                eventTime: '08:00 - 16:00 WIB',
+                eventLocation: 'Pusat Kesehatan Masyarakat (POSYANDU) Wilayah A',
+                eventContact: '0812-3456-7890 / admin@posyandu.id'
+            }
+        };
+
+        // Show News Detail Modal
+        function showNewsDetail(newsId) {
+            const news = newsData[newsId];
+            
+            // Set basic info
+            document.getElementById('news-title').textContent = news.title;
+            document.getElementById('news-date').textContent = news.date;
+            document.getElementById('news-image').src = news.image;
+            document.getElementById('news-badge').textContent = news.category;
+            document.getElementById('news-badge').className = `absolute top-4 left-4 text-xs px-3 py-1 rounded text-white ${news.badge}`;
+            document.getElementById('news-content').textContent = news.content;
+
+            // Handle photos
+            if (news.photos && news.photos.length > 0) {
+                document.getElementById('photos-section').style.display = 'block';
+                const photosContainer = document.getElementById('news-photos');
+                photosContainer.innerHTML = '';
+                news.photos.forEach(photo => {
+                    const img = document.createElement('img');
+                    img.src = photo;
+                    img.alt = 'Galeri Kegiatan';
+                    img.className = 'w-full h-32 object-cover rounded cursor-pointer hover:opacity-80 transition';
+                    img.onclick = () => window.open(photo, '_blank');
+                    photosContainer.appendChild(img);
+                });
+            } else {
+                document.getElementById('photos-section').style.display = 'none';
+            }
+
+            // Handle event details
+            if (news.eventTime || news.eventLocation || news.eventContact) {
+                document.getElementById('event-details-section').style.display = 'block';
+                
+                if (news.eventTime) {
+                    document.getElementById('event-time').style.display = 'block';
+                    document.getElementById('event-time-text').textContent = news.eventTime;
+                } else {
+                    document.getElementById('event-time').style.display = 'none';
+                }
+
+                if (news.eventLocation) {
+                    document.getElementById('event-location').style.display = 'block';
+                    document.getElementById('event-location-text').textContent = news.eventLocation;
+                } else {
+                    document.getElementById('event-location').style.display = 'none';
+                }
+
+                if (news.eventContact) {
+                    document.getElementById('event-contact').style.display = 'block';
+                    document.getElementById('event-contact-text').textContent = news.eventContact;
+                } else {
+                    document.getElementById('event-contact').style.display = 'none';
+                }
+            } else {
+                document.getElementById('event-details-section').style.display = 'none';
+            }
+
+            // Show modal
+            document.getElementById('news-detail-modal').classList.remove('hidden');
+        }
+
+        // Close News Detail Modal
+        function closeNewsDetail() {
+            document.getElementById('news-detail-modal').classList.add('hidden');
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('DOMContentLoaded', function() {
+            const modal = document.getElementById('news-detail-modal');
+            if (modal) {
+                modal.addEventListener('click', function(event) {
+                    if (event.target === this) {
+                        closeNewsDetail();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
